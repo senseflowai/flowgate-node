@@ -1,0 +1,7 @@
+*
+!runtime
+!runtime/state
+!runtime/state/.keep
+!bin
+!bin/flowgate-node-amd64
+!bin/flowgate-node-arm64

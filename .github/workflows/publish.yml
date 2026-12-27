@@ -1,0 +1,41 @@
+name: Publish container
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.version }}
+      ACTOR: ${{ github.actor }}
+      IMAGE: ghcr.io/senseflowai/flowgate-node
+    steps:
+      - name: Check release and publish Linux images
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${TAG#v}
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p 'flowgate-node-*.tar.gz' -p SHA256SUMS
+          sha256sum --check SHA256SUMS
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          for arch in amd64 arm64; do
+            docker load -i "flowgate-node-$arch.tar.gz"
+            ref="$IMAGE:$version-$arch"
+            [[ "$(docker image inspect --format '{{.Architecture}}' "$ref")" == "$arch" ]]
+            docker push "$ref"
+          done
+          docker buildx imagetools create --tag "$IMAGE:$version" --tag "$IMAGE:latest" \
+            "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+          docker buildx imagetools inspect "$IMAGE:$version"

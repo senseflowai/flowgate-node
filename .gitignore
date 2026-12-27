@@ -1,0 +1,12 @@
+*
+!/.gitignore
+!/.dockerignore
+!/Dockerfile
+!/README.md
+!/build.sh
+!/runtime/
+!/runtime/state/
+!/runtime/state/.keep
+!/.github/
+!/.github/workflows/
+!/.github/workflows/publish.yml
