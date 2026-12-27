@@ -2,7 +2,7 @@
 # Package the release binaries on a Linux host with Podman. No emulation required.
 set -euo pipefail
 cd "$(dirname "$0")"
-version=${1:-0.1.0}
+version=${1:-0.1.1}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 mkdir -p dist
 for arch in amd64 arm64; do
