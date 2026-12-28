@@ -7,29 +7,37 @@
 Войдите в [кабинет](https://console.senseflowai.com/) через Google и создайте ноду. Скопируйте одноразовый токен, затем запустите в терминале или PowerShell
 
 ```sh
-docker run --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.1.1
+docker run --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.2.0
 ```
 
-Вставьте токен в скрытое приглашение. На других запусках с тем же томом приложение уже знает устройство. Команда из карточки ноды подставит отдельное имя тома для вашего slug. Разрешите исходящий HTTPS и WSS на порт 443. Адрес API и ключи доступа доступны в кабинете.
+Вставьте токен в скрытое приглашение. На других запусках с тем же томом приложение уже знает устройство. Команда из карточки ноды подставит отдельное имя тома для вашего slug. Разрешите исходящий HTTPS и WSS на порт 443. В списке нод нажмите «Открыть». Владелец входит на поддомен ноды через аккаунт кабинета. Если сессия завершилась, авторизуйтесь через Google. Одноразовый токен нужен только для регистрации устройства.
+
+## Возможности версии 0.2.0
+
+В веб-интерфейсе можно проверить связь, отправить сообщение, загрузить файл, скачать фрагмент тестовых данных и наблюдать события SSE. После выхода из кабинета доступ к API и потокам закрывается.
+
+Нода передаёт в кабинет версию, ОС и архитектуру, доступные процессорные ресурсы, общий и свободный объём памяти и диска с регистрацией. В Docker это Linux-окружение контейнера с учётом видимых лимитов. Доступ к Docker socket и привилегированный режим не нужны.
+
+Для обновления остановите старый контейнер, сохраните его том и запустите новую версию с тем же томом. Повторно вводить токен не потребуется.
 
 ## В фоновом режиме
 
 Если регистрируете новую установку, выполните первую команду и укажите одноразовый токен. Для уже зарегистрированного тома сразу выполните вторую команду.
 
 ```sh
-docker run --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.1.1 enroll
-docker run -d --name fg-demo --restart unless-stopped -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.1.1 run
+docker run --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.2.0 enroll
+docker run -d --name fg-demo --restart unless-stopped -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.2.0 run
 ```
 
 Смотрите статус через `docker logs fg-demo`. Для остановки используйте `docker stop fg-demo`. Храните том в секрете. Для переноса на другое устройство получите новое приглашение в кабинете.
 
 ## Установка из GitHub Releases
 
-В [выпуске v0.1.1](https://github.com/senseflowai/flowgate-node/releases/tag/v0.1.1) выберите `flowgate-node-amd64.tar.gz` для Intel или AMD, `flowgate-node-arm64.tar.gz` для Apple Silicon и других компьютеров ARM64. Сверьте SHA-256 с `SHA256SUMS`. Загрузите архив в Docker. Пример для Intel или AMD
+В [выпуске v0.2.0](https://github.com/senseflowai/flowgate-node/releases/tag/v0.2.0) выберите `flowgate-node-amd64.tar.gz` для Intel или AMD, `flowgate-node-arm64.tar.gz` для Apple Silicon и других компьютеров ARM64. Сверьте SHA-256 с `SHA256SUMS`. Загрузите архив в Docker. Пример для Intel или AMD
 
 ```sh
 docker load -i flowgate-node-amd64.tar.gz
-docker run --pull=never --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.1.1-amd64
+docker run --pull=never --rm -it -v fg-demo:/data ghcr.io/senseflowai/flowgate-node:0.2.0-amd64
 ```
 
 Для ARM64 замените `amd64` на `arm64` в обеих строках. Установка из архива работает без авторизации в реестре.

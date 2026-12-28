@@ -5,6 +5,6 @@ LABEL org.opencontainers.image.title="Flowgate Node" \
 COPY --chown=65532:65532 runtime/ /data/
 COPY --chmod=0555 bin/flowgate-node-${TARGETARCH} /usr/local/bin/flowgate-node
 USER 65532:65532
-ENV FLOWGATE_HOME=/data/state/flowgate
+ENV FLOWGATE_CONTAINER=1 FLOWGATE_HOME=/data/state/flowgate
 ENTRYPOINT ["/usr/local/bin/flowgate-node"]
 CMD ["start"]
